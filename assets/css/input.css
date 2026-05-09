@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-dark: #1a2332;
+  --color-brand-mid: #2d3f52;
+  --color-brand-light: #4a6070;
+  --color-brand-accent: #677959;
+  --color-brand-gold: #677959;
+  --font-sans: 'Montserrat', system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../fonts/Montserrat-Regular-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../fonts/Montserrat-SemiBold-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../fonts/Montserrat-Bold-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+[x-cloak] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+.floor-poly {
+  fill: rgba(0,0,0,0.01);
+  stroke: rgba(255,255,255,0.18);
+  stroke-width: 1;
+  cursor: pointer;
+  transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+}
+.floor-poly:hover {
+  fill: rgba(103,121,89,0.45);
+  stroke: #677959;
+  stroke-width: 2.5;
+}
+.floor-poly.active {
+  fill: rgba(103,121,89,0.52);
+  stroke: #677959;
+  stroke-width: 2.5;
+}
+.floor-poly.highlighted {
+  fill: rgba(103,121,89,0.45);
+  stroke: #677959;
+  stroke-width: 2.5;
+}
+
+.apt-poly {
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: fill 0.2s, stroke 0.2s, stroke-width 0.2s;
+}
+.apt-poly.available  { fill: rgba(16,185,129,0.18); stroke: #10b981; }
+.apt-poly.reserved   { fill: rgba(245,158,11,0.18);  stroke: #f59e0b; }
+.apt-poly.sold       { fill: rgba(239,68,68,0.18);   stroke: #ef4444; cursor: default; }
+.apt-poly.available:hover,
+.apt-poly.reserved:hover {
+  fill: rgba(103,121,89,0.40);
+  stroke: #677959;
+  stroke-width: 2.5;
+}
+.apt-poly.highlighted {
+  fill: rgba(103,121,89,0.50) !important;
+  stroke: #677959 !important;
+  stroke-width: 2.5 !important;
+}
+
+.apt-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+ 
+}
+.apt-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(26,35,50,0.12);
+}
+.apt-card.card-hl {
+  transform: translateY(-3px);
+  background-color: rgba(103, 121, 89, 0.126);
+  animation: card-glow 1.6s ease-in-out infinite;
+}
+@keyframes card-glow {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px #677959, 0 8px 24px rgba(103,121,89,0.18); }
+  50%       { box-shadow: inset 0 0 0 2px   #677959, 0 12px 32px rgba(103,121,89,0.34); }
+}
+
+.nav-blur {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.modal-backdrop {
+  background: rgba(26,35,50,0.65);
+  backdrop-filter: blur(4px);
+}
+
+.floor-tab.active {
+  background: #677959;
+  color: #1a2332;
+  border-color: #677959;
+}
+
+.floor-tab-panel {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: all 0.2s ease;
+}
+.floor-tab-panel.active {
+  background: rgba(103,121,89,0.92) !important;
+  color: #1a2332 !important;
+  border-color: #677959 !important;
+}
+
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+
+.cards-scroll { scroll-behavior: smooth; }
+.cards-scroll::-webkit-scrollbar { width: 4px; }
+.cards-scroll::-webkit-scrollbar-track { background: transparent; }
+.cards-scroll::-webkit-scrollbar-thumb { background: rgba(103,121,89,0.35); border-radius: 2px; }
+.cards-scroll::-webkit-scrollbar-thumb:hover { background: rgba(103,121,89,0.65); }
