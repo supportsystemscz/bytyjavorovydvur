@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./*.html'],
+  content: ['./*.html', './cenik.html'],
   theme: {
     extend: {
       colors: {
@@ -10,6 +10,7 @@ module.exports = {
           light:  '#4a6070',
           accent: '#c8a96e',
           gold:   '#b8963e',
+          javorovy: '#dc0a32',
         },
       },
       fontFamily: {
