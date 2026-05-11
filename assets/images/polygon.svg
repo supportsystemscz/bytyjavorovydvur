@@ -1,0 +1,34 @@
+<svg class="absolute inset-0 w-full h-full" viewBox="0 0 1370 720" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+
+            <polygon class="apt-poly available highlighted" :class="[getApt('0006').status, hoveredApartment==='0006'?'highlighted':'']" points="480.7 73.1 479.4 242.3 717.4 243.7 717.4 352.3 882.1 353 881.6 74.9 798.1 74.8 796.8 11.4 680.8 12.8 681.4 72.1" @click="openApartment(getApt('0006'))" @mouseenter="hoverCard('0006')">
+              <title>Byt 0006</title></polygon>
+
+            <polygon class="apt-poly available" :class="[getApt('0007').status, hoveredApartment==='0007'?'highlighted':'']" points="787.6 353 1188.8 357.6 1189.6 475.7 1250.9 475.7 1252.3 554.3 1187.1 553.7 1187.6 678.3 1172.5 678.8 1172.3 689.7 1039.6 687 1039.3 676.5 838.9 677 837.6 466.3 786.3 463.7" @click="openApartment(getApt('0007'))" @mouseenter="hoverCard('0007')">
+              <title>Byt 0007</title></polygon>
+
+            <polygon class="apt-poly available" :class="[getApt('0008').status, hoveredApartment==='0008'?'highlighted':'']" points="494.1 468.3 494.8 677 838.1 677 837.4 466.3" @click="openApartment(getApt('0008'))" @mouseenter="hoverCard('0008')">
+              <title>Byt 0008</title></polygon>
+
+            <polygon class="apt-poly available" :class="[getApt('0009').status, hoveredApartment==='0009'?'highlighted':'']" points="595.3 351.8 179.3 354.7 178.1 676.3 495.4 677 493.4 469 594.8 468.3" @click="openApartment(getApt('0009'))" @mouseenter="hoverCard('0009')">
+              <title>Byt 0009</title></polygon>
+
+            <!-- Labels -->
+            <g pointer-events="none">
+              <g transform="translate(685,195)" :opacity="hoveredApartment==='0006'?1:0.8" opacity="1">
+                <rect x="-28" y="-11" width="56" height="20" rx="4" :fill="aptLabelBg('0006')" opacity="0.92" fill="#10b981"></rect>
+                <text text-anchor="middle" y="4" fill="white" font-size="11" font-weight="700" font-family="Montserrat,sans-serif">0006</text>
+              </g>
+              <g transform="translate(1045,520)" :opacity="hoveredApartment==='0007'?1:0.8" opacity="0.8">
+                <rect x="-28" y="-11" width="56" height="20" rx="4" :fill="aptLabelBg('0007')" opacity="0.92" fill="#10b981"></rect>
+                <text text-anchor="middle" y="4" fill="white" font-size="11" font-weight="700" font-family="Montserrat,sans-serif">0007</text>
+              </g>
+              <g transform="translate(665,572)" :opacity="hoveredApartment==='0008'?1:0.8" opacity="0.8">
+                <rect x="-28" y="-11" width="56" height="20" rx="4" :fill="aptLabelBg('0008')" opacity="0.92" fill="#10b981"></rect>
+                <text text-anchor="middle" y="4" fill="white" font-size="11" font-weight="700" font-family="Montserrat,sans-serif">0008</text>
+              </g>
+              <g transform="translate(385,520)" :opacity="hoveredApartment==='0009'?1:0.8" opacity="0.8">
+                <rect x="-28" y="-11" width="56" height="20" rx="4" :fill="aptLabelBg('0009')" opacity="0.92" fill="#10b981"></rect>
+                <text text-anchor="middle" y="4" fill="white" font-size="11" font-weight="700" font-family="Montserrat,sans-serif">0009</text>
+              </g>
+            </g>
+          </svg>

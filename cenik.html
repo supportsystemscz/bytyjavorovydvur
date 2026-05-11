@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ceník bytů, parkovacích stání a sklepních prostor – Bydlení pod javory, Velvary">
+  <title>Ceník | Bydlení pod javory</title>
+
+  <link rel="icon" href="assets/favicons/favicon.ico" type="image/x-icon">
+  <link rel="icon" type="image/png" href="assets/favicons/favicon-96x96.png">
+  <link rel="apple-touch-icon" type="image/png" href="assets/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="assets/favicons/site.webmanifest">
+
+  <link rel="stylesheet" href="assets/css/aos.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+
+  <script defer src="assets/js/alpine.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    /* ── Table base ─────────────────────── */
+    .th { padding: 24px 12px; font-size: .68rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: #4a6070; border-bottom: 2px solid rgba(103,121,89,.28); white-space: nowrap; text-align: left; }
+    .td { padding: 24px 12px; font-size: .875rem; border-bottom: 1px solid #f3f4f6; color: #1a2332; vertical-align: middle; }
+    .td-right { text-align: right; }
+
+    /* ── Row alternating + hover ─────────── */
+    .price-row { transition: background .18s, opacity .18s; cursor: default; border-bottom: 1px solid #f3f4f6; }
+    .price-row:nth-child(odd)  { background: transparent; }
+    .price-row:nth-child(even) { background: rgba(245,245,240,.5); }
+    .price-row .td { border-bottom: none; }
+    .price-row.clickable { cursor: pointer; }
+    .price-row.clickable:hover { background: rgba(103,121,89,.06) !important; }
+    .price-row.reserved-row { opacity: .5; }
+
+    /* ── Hover-reveal action ─────────────── */
+    .hover-action { opacity: 0; transition: opacity .2s; }
+    .price-row:hover .hover-action { opacity: 1; }
+
+    /* ── Dispozice badge ─────────────────── */
+    .disp-badge { display: inline-block; padding: 2px 9px; font-size: .72rem; letter-spacing: .06em; border: 1px solid rgba(103,121,89,.55); color: #677959; }
+
+    /* ── Table scroll bar ───────────────── */
+    .t-scroll { overflow-x: auto; }
+    .t-scroll::-webkit-scrollbar { height: 4px; }
+    .t-scroll::-webkit-scrollbar-track { background: #f5f5f0; }
+    .t-scroll::-webkit-scrollbar-thumb { background: rgba(103,121,89,.4); border-radius: 2px; }
+
+    /* ── CTA button (footer section) ────── */
+    .btn-interest { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #677959; color: #fff; border-radius: 99px; font-size: .8rem; font-weight: 700; transition: background .2s, transform .15s; white-space: nowrap; }
+    .btn-interest:hover { background: #556647; transform: scale(1.04); }
+
+    /* ── Main category tabs ─────────────── */
+    .cat-tab { display: inline-flex; align-items: center; position: relative; padding: 14px 28px; font-size: .92rem; font-weight: 700; color: #4a6070; transition: all .22s; cursor: pointer; background: transparent; border: none; white-space: nowrap; border-bottom: 3px solid transparent; }
+    .cat-tab:hover { color: #677959; }
+    .cat-tab.cat-active { color: #677959; border-bottom-color: #677959; }
+    .cat-tab .cat-count { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 99px; font-size: .68rem; font-weight: 800; background: #f0f4ec; color: #677959; margin-left: 6px; transition: background .2s; }
+    .cat-tab.cat-active .cat-count { background: #677959; color: white; }
+
+    /* ── Floor / sub-filter tabs ────────── */
+    .seg-tab { display: inline-flex; align-items: center; padding: 7px 18px; border-radius: 99px; font-size: .8rem; font-weight: 600; border: 1.5px solid #d1d5db; color: #4a6070; transition: all .2s; cursor: pointer; background: white; white-space: nowrap; }
+    .seg-tab:hover { border-color: #677959; color: #677959; }
+    .seg-tab.active-tab { background: #677959; border-color: #677959; color: white; }
+
+    /* ── Panel transition ───────────────── */
+    .panel-enter { animation: panelIn .25s ease both; }
+    @keyframes panelIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+    /* ── Row fade-in ────────────────────── */
+    @keyframes rowIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .row-in { animation: rowIn .28s ease both; }
+
+
+    /* ── Highlight pulse for price ──────── */
+    @keyframes pricePulse {
+      0%,100% { color: #1a2332; }
+      50%      { color: #677959; }
+    }
+    .price-highlight { font-weight: 800; font-size: 1rem; }
+
+    @keyframes zoosh-flip {
+      0%   { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+    .zoosh-credit { perspective: 400px; }
+    .zoosh-credit:hover .zoosh-logo {
+      animation: zoosh-flip 0.55s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    .zoosh-credit .zoosh-text {
+      color: #677959;
+      opacity: 0.55;
+      transition: opacity 0.25s ease;
+    }
+    .zoosh-credit:hover .zoosh-text {
+      opacity: 1;
+    }
+    .zoosh-credit .zoosh-logo {
+      opacity: 0.45;
+      transition: opacity 0.25s ease;
+    }
+    .zoosh-credit:hover .zoosh-logo {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body class="font-sans bg-page-bg text-brand-dark antialiased" x-data="cenikApp()" x-cloak>
+
+<!-- ═══════════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════════ -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-linear-to-r from-page-bg via-page-bg/80 to-brand-accent border-b border-brand-dark/8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+
+    <a href="/" class="flex items-center gap-3 group">
+      <img src="assets/images/Byty_javorovy_dvur_logo.png" alt="Bydlení pod javory" class="h-14 w-auto">
+    </a>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-brand-dark/80">
+      <a href="index.html#o-projektu"        class="hover:text-brand-accent transition-colors">O projektu</a>
+      <a href="cenik.html"                   class="text-brand-accent font-semibold">Ceník</a>
+      <a href="index.html#galerie"           class="hover:text-brand-accent transition-colors">Galerie</a>
+      <a href="index.html#lokalita"          class="hover:text-brand-accent transition-colors">Lokalita</a>
+      <a href="index.html#vyber-bytu"        class="hover:text-brand-accent transition-colors">Výběr bytu</a>
+      <a href="#kontaktovat-maklere" class="hover:text-brand-accent transition-colors">Kontakt</a>
+    </nav>
+
+    <a href="#kontaktovat-maklere"
+       class="hidden md:inline-flex items-center gap-2 bg-brand-dark/10 hover:bg-brand-dark/20 text-brand-dark text-sm font-semibold px-4 py-1 rounded-full transition-colors border border-brand-dark/15">
+      <img class="h-12 w-12 object-cover rounded-full" src="assets/images/pavlina.jpeg" alt="Pavlína">
+      <div class="flex flex-col items-start leading-tight">
+        <span class="text-sm font-semibold">Pavlína Janoušová</span>
+        <span class="text-[11px] font-normal opacity-60">Realitní makléřka</span>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+      </svg>
+    </a>
+
+    <button @click="mobileMenu = !mobileMenu" class="md:hidden text-brand-dark p-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path x-show="!mobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        <path x-show="mobileMenu"  stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <div x-show="mobileMenu" x-transition class="md:hidden border-t border-white/10 bg-brand-accent px-4 py-4 space-y-3">
+    <a href="index.html#o-projektu"          class="block text-white/80 hover:text-white py-1">O projektu</a>
+    <a href="cenik.html"                     class="block text-white font-semibold py-1">Ceník</a>
+    <a href="index.html#galerie"             class="block text-white/80 hover:text-white py-1">Galerie</a>
+    <a href="index.html#lokalita"            class="block text-white/80 hover:text-white py-1">Lokalita</a>
+    <a href="index.html#vyber-bytu"          class="block text-white/80 hover:text-white py-1">Výběr bytu</a>
+    <a href="#kontaktovat-maklere" class="block text-white/80 hover:text-white py-1">Kontakt</a>
+    <a href="#kontaktovat-maklere"
+       class="inline-block mt-2 bg-white text-brand-accent font-semibold px-5 py-2 rounded-full text-sm">
+      Kontaktovat makléře
+    </a>
+  </div>
+</header>
+
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<section class="w-full relative overflow-hidden min-h-96 flex items-center">
+
+  <!-- Background image -->
+  <div class="absolute inset-0">
+    <img src="assets/images/gallery/BD Velvary - vizualizace 3.jpg" alt="Javorový dvůr" class="w-full h-full object-cover object-center">
+  </div>
+
+  <!-- Green overlay left → transparent right -->
+  <div class="absolute inset-0 bg-linear-to-r from-brand-accent/90 via-brand-accent/70 to-transparent"></div>
+
+  <!-- Content -->
+  <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 sm:py-36">
+    <div class="max-w-xl" data-aos="fade-up">
+      <span class="inline-block text-white/80 text-xs font-semibold tracking-widest uppercase mb-4">
+        Velvary · 12 bytových jednotek
+      </span>
+      <h1 class="text-4xl sm:text-5xl font-bold text-white leading-tight mb-4">
+        Přehled jednotek
+      </h1>
+      <p class="text-white/85 text-lg max-w-lg leading-relaxed">
+        Aktuální nabídka všech 12&nbsp;bytových jednotek. Ceny jsou uvedeny včetně DPH.
+      </p>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-xl" data-aos="fade-up" data-aos-delay="100">
+
+      <!-- Bytových jednotek -->
+      <div class="bg-white/15 rounded-2xl p-5 border border-white/20 relative overflow-hidden flex flex-col items-center text-center">
+        <div class="absolute -right-3 -bottom-3 text-white/10 pointer-events-none">
+          <svg viewBox="0 0 28 24" fill="currentColor" class="w-20 h-20">
+            <path d="M14 2 L27 9 H1 Z"/>
+            <rect x="2" y="10" width="10" height="12" rx="1"/>
+            <rect x="16" y="10" width="10" height="12" rx="1"/>
+            <rect x="6" y="14" width="3" height="3" rx="0.5" fill="white" opacity="0.4"/>
+            <rect x="19" y="14" width="3" height="3" rx="0.5" fill="white" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="relative z-10">
+          <div class="text-3xl font-bold text-white" x-text="apartments.length">12</div>
+          <div class="text-white/70 text-sm mt-1">Bytových jednotek</div>
+        </div>
+      </div>
+
+      <!-- Volných bytů -->
+      <div class="bg-white/15 rounded-2xl p-5 border border-white/20 relative overflow-hidden flex flex-col items-center text-center">
+        <div class="absolute -right-3 -bottom-3 text-white/10 pointer-events-none">
+          <svg viewBox="0 0 28 24" fill="currentColor" class="w-20 h-20">
+            <circle cx="11" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <rect x="14.5" y="13" width="2" height="5" rx="1" transform="rotate(45 15.5 15)"/>
+            <path d="M19 17 L24 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M7 10 L10 13 L15 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="relative z-10">
+          <div class="text-3xl font-bold text-white" x-text="apartments.filter(a=>a.status==='available').length"></div>
+          <div class="text-white/70 text-sm mt-1">Volných bytů</div>
+        </div>
+      </div>
+
+      <!-- Rezervovaných -->
+      <div class="bg-white/15 rounded-2xl p-5 border border-white/20 relative overflow-hidden flex flex-col items-center text-center">
+        <div class="absolute -right-3 -bottom-3 text-white/10 pointer-events-none">
+          <svg viewBox="0 0 28 24" fill="currentColor" class="w-20 h-20">
+            <circle cx="14" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M14 7 L14 13 L18 13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="relative z-10">
+          <div class="text-3xl font-bold text-white" x-text="apartments.filter(a=>a.status==='reserved').length"></div>
+          <div class="text-white/70 text-sm mt-1">Rezervovaných</div>
+        </div>
+      </div>
+
+      <!-- Patra -->
+      <div class="bg-white/15 rounded-2xl p-5 border border-white/20 relative overflow-hidden flex flex-col items-center text-center">
+        <div class="absolute -right-3 -bottom-3 text-white/10 pointer-events-none">
+          <svg viewBox="0 0 28 24" fill="currentColor" class="w-20 h-20">
+            <rect x="3" y="18" width="22" height="3" rx="1"/>
+            <rect x="3" y="12" width="22" height="3" rx="1" opacity="0.7"/>
+            <rect x="3" y="6" width="22" height="3" rx="1" opacity="0.4"/>
+            <rect x="3" y="2" width="22" height="2" rx="1" opacity="0.2"/>
+          </svg>
+        </div>
+        <div class="relative z-10">
+          <div class="text-3xl font-bold text-white">3</div>
+          <div class="text-white/70 text-sm mt-1">Patra</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     TABBED CONTENT
+═══════════════════════════════════════════ -->
+<section class="bg-white border-b border-gray-100 sticky top-16 z-40">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex overflow-x-auto gap-0">
+
+      <!-- Tab: Byty -->
+      <button class="cat-tab" :class="activeSection === 'byty' && 'cat-active'"
+              @click="setSection('byty')">
+        <svg viewBox="0 0 28 22" fill="currentColor" class="w-6 h-5 mr-2 shrink-0">
+          <path d="M14 2 L27 9 H1 Z"/>
+          <rect x="2" y="10" width="24" height="5" rx="1"/>
+          <rect x="2" y="16" width="24" height="5" rx="1"/>
+        </svg>
+        Byty
+        <span class="cat-count" x-text="apartments.length"></span>
+      </button>
+
+      <!-- Tab: Parkovací stání -->
+      <button class="cat-tab" :class="activeSection === 'parking' && 'cat-active'"
+              @click="setSection('parking')">
+        <svg viewBox="0 0 28 22" fill="currentColor" class="w-6 h-5 mr-2 shrink-0">
+          <path d="M6 12 L9 5 H19 L22 12Z"/>
+          <rect x="2" y="11" width="24" height="7" rx="2"/>
+          <circle cx="8" cy="20" r="2"/>
+          <circle cx="20" cy="20" r="2"/>
+        </svg>
+        Parkovací stání
+        <span class="cat-count" x-text="parking.length"></span>
+      </button>
+
+      <!-- Tab: Sklepní prostory -->
+      <button class="cat-tab" :class="activeSection === 'storage' && 'cat-active'"
+              @click="setSection('storage')">
+        <svg viewBox="0 0 28 22" fill="currentColor" class="w-6 h-5 mr-2 shrink-0">
+          <rect x="2" y="7" width="24" height="13" rx="1"/>
+          <rect x="2" y="3" width="24" height="4" rx="1" opacity="0.35"/>
+          <rect x="12" y="7" width="4" height="13" fill="white" opacity="0.15"/>
+        </svg>
+        Sklepní prostory
+        <span class="cat-count" x-text="storage.length"></span>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<section class="py-12 bg-white min-h-[60vh]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- ══ BYTY ══════════════════════════════════ -->
+    <div x-show="activeSection === 'byty'" x-transition:enter="panel-enter">
+
+      <div class="mb-7">
+        <span class="text-brand-accent text-xs font-bold tracking-widest uppercase">Přehled</span>
+        <h2 class="text-2xl font-bold text-brand-dark mt-1 mb-1">Ceník bytů</h2>
+        <p class="text-brand-light text-sm">Aktuální nabídka všech 12 bytových jednotek.</p>
+      </div>
+
+      <!-- Sub-filter: patro + toggle -->
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <button class="seg-tab" :class="activeFloor === 'all' && 'active-tab'" @click="setFloor('all')">
+          <svg viewBox="0 0 28 22" fill="currentColor" class="w-5 h-4 mr-1.5 shrink-0">
+            <path d="M14 2 L27 9 H1 Z"/>
+            <rect x="2" y="10" width="24" height="5" rx="1"/>
+            <rect x="2" y="16" width="24" height="5" rx="1"/>
+          </svg>
+          Všechna patra
+        </button>
+        <button class="seg-tab" :class="activeFloor === '1NP' && 'active-tab'" @click="setFloor('1NP')">
+          <svg viewBox="0 0 28 22" fill="currentColor" class="w-5 h-4 mr-1.5 shrink-0">
+            <path d="M14 2 L27 9 H1 Z" opacity="0.3"/>
+            <rect x="2" y="10" width="24" height="5" rx="1" opacity="0.3"/>
+            <rect x="2" y="16" width="24" height="5" rx="1"/>
+          </svg>
+          1. NP <span class="ml-1 opacity-60 text-xs">(5)</span>
+        </button>
+        <button class="seg-tab" :class="activeFloor === '2NP' && 'active-tab'" @click="setFloor('2NP')">
+          <svg viewBox="0 0 28 22" fill="currentColor" class="w-5 h-4 mr-1.5 shrink-0">
+            <path d="M14 2 L27 9 H1 Z" opacity="0.3"/>
+            <rect x="2" y="10" width="24" height="5" rx="1"/>
+            <rect x="2" y="16" width="24" height="5" rx="1" opacity="0.3"/>
+          </svg>
+          2. NP <span class="ml-1 opacity-60 text-xs">(4)</span>
+        </button>
+        <button class="seg-tab" :class="activeFloor === 'podkrovi' && 'active-tab'" @click="setFloor('podkrovi')">
+          <svg viewBox="0 0 28 22" fill="currentColor" class="w-5 h-4 mr-1.5 shrink-0">
+            <path d="M14 2 L27 9 H1 Z"/>
+            <rect x="2" y="10" width="24" height="5" rx="1" opacity="0.3"/>
+            <rect x="2" y="16" width="24" height="5" rx="1" opacity="0.3"/>
+          </svg>
+          Podkroví <span class="ml-1 opacity-60 text-xs">(3)</span>
+        </button>
+
+        <div class="flex-1"></div>
+
+        <label class="flex items-center gap-2 cursor-pointer select-none">
+          <div class="relative">
+            <input type="checkbox" x-model="onlyAvailable" class="sr-only">
+            <div class="w-10 h-5 rounded-full transition-colors" :class="onlyAvailable ? 'bg-emerald-500' : 'bg-gray-300'"></div>
+            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform" :class="onlyAvailable ? 'translate-x-5' : ''"></div>
+          </div>
+          <span class="text-sm text-brand-light font-medium">Jen volné</span>
+        </label>
+      </div>
+
+      <!-- Apartments table – desktop -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th class="th">Byt</th>
+              <th class="th">Dispozice</th>
+              <th class="th">Patro</th>
+              <th class="th td-right">Plocha podlah.</th>
+              <th class="th td-right">Plocha užitná</th>
+              <th class="th" style="text-align:center">Balkón / Galerie</th>
+              <th class="th td-right">Parkování</th>
+              <th class="th td-right">Sklep</th>
+              <th class="th td-right">Cena celkem</th>
+              <th class="th"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(apt, idx) in filteredApts" :key="apt.id">
+              <tr class="price-row clickable row-in"
+                  :class="apt.status === 'sold' ? 'reserved-row' : apt.status === 'reserved' ? 'reserved-row' : ''"
+                  :style="`animation-delay:${idx * 28}ms`"
+                  @click="openApartment(apt)">
+                <td class="td font-bold">Byt č. <span x-text="apt.id"></span></td>
+                <td class="td">
+                  <span class="disp-badge" x-text="apt.type"></span>
+                </td>
+                <td class="td text-brand-light text-xs" x-text="floorLabel(apt.floor)"></td>
+                <td class="td td-right text-javorovy"><span x-text="apt.area_floor"></span> m²</td>
+                <td class="td td-right font-medium"><span x-text="apt.area_usable"></span> m²</td>
+                <td class="td text-brand-light text-xs" style="text-align:center" x-text="apt.balcony"></td>
+                <td class="td td-right text-brand-light text-xs">250 000 Kč</td>
+                <td class="td td-right text-brand-light text-xs">20 000 Kč/m²</td>
+                <td class="td td-right font-bold text-muted-foreground">
+                  <template x-if="apt.price"><span x-text="fmt(apt.price)"></span></template>
+                  <template x-if="!apt.price"><span class="text-brand-light text-xs">–</span></template>
+                </td>
+                <td class="td td-right">
+                  <template x-if="apt.status === 'available'">
+                    <a :href="'/kontakt/?byt=' + apt.id" @click.stop
+                       class="hover-action text-xs tracking-widest uppercase text-brand-accent whitespace-nowrap">
+                      Mám zájem →
+                    </a>
+                  </template>
+                  <template x-if="apt.status === 'reserved'">
+                    <span class="text-xs tracking-widest uppercase text-brand-light whitespace-nowrap"
+                          style="border:1px solid rgba(103,121,89,.28); padding:3px 8px;">
+                      Rezervováno
+                    </span>
+                  </template>
+                </td>
+              </tr>
+            </template>
+            <template x-if="filteredApts.length === 0">
+              <tr>
+                <td colspan="10" class="td text-center text-brand-light py-16">Žádné byty nesplňují aktuální filtr.</td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Apartments – mobilní karty -->
+      <div class="md:hidden space-y-2">
+        <template x-for="(apt, idx) in filteredApts" :key="apt.id">
+          <div class="border border-gray-200 p-4 flex items-center justify-between gap-3 row-in"
+               :class="apt.status === 'reserved' ? 'opacity-50' : ''"
+               :style="`animation-delay:${idx * 28}ms`">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-medium text-brand-dark text-sm">Byt č. <span x-text="apt.id"></span></span>
+                <span class="disp-badge" x-text="apt.type"></span>
+              </div>
+              <div class="text-xs text-brand-light truncate">
+                <span x-text="apt.area_usable"></span> m² užitná · <span x-text="apt.balcony"></span>
+              </div>
+              <div class="text-xs text-brand-light mt-0.5">Parkování 250 000 Kč · Sklep 20 000 Kč/m²</div>
+            </div>
+            <div class="text-right shrink-0">
+              <template x-if="apt.status === 'reserved'">
+                <span class="text-xs tracking-widest uppercase text-brand-light whitespace-nowrap"
+                      style="border:1px solid rgba(103,121,89,.28); padding:3px 8px;">
+                  Rezervováno
+                </span>
+              </template>
+              <template x-if="apt.status === 'available'">
+                <div>
+                  <div class="font-medium text-brand-dark text-sm" x-text="fmt(apt.price)"></div>
+                  <a :href="'/kontakt/?byt=' + apt.id"
+                     class="text-xs text-brand-accent tracking-wide">Mám zájem →</a>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+        <template x-if="filteredApts.length === 0">
+          <div class="text-center text-brand-light text-sm py-12">Žádné byty nesplňují aktuální filtr.</div>
+        </template>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-5 mt-4 text-xs text-brand-light">
+        <span class="flex items-center gap-2"><span class="legend-dot bg-emerald-500"></span>K dispozici</span>
+        <span class="flex items-center gap-2"><span class="legend-dot bg-amber-400"></span>Rezervováno</span>
+        <span class="ml-auto italic">* Ceny jsou informativní a uvedeny včetně DPH.</span>
+      </div>
+    </div>
+
+
+    <!-- ══ PARKOVACÍ STÁNÍ ════════════════════════ -->
+    <div x-show="activeSection === 'parking'" x-transition:enter="panel-enter">
+
+      <div class="mb-7">
+        <span class="text-brand-accent text-xs font-bold tracking-widest uppercase">Příslušenství</span>
+        <h2 class="text-2xl font-bold text-brand-dark mt-1 mb-1">Parkovací stání</h2>
+        <p class="text-brand-light text-sm">V nitrobloku domu · cena za 1 stání</p>
+      </div>
+
+      <!-- Parking – desktop tabulka -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th class="th">Označení</th>
+              <th class="th">Typ</th>
+              <th class="th td-right">Cena</th>
+              <th class="th"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(p, idx) in parking" :key="p.id">
+              <tr class="price-row clickable row-in" :style="`animation-delay:${idx * 25}ms`"
+                  @click="goContactParking(p)">
+                <td class="td font-bold">Stání <span x-text="p.id"></span></td>
+                <td class="td text-brand-light">Venkovní</td>
+                <td class="td td-right font-medium" x-text="fmt(p.price)"></td>
+                <td class="td td-right">
+                  <a :href="'/kontakt/?stani=' + p.id" @click.stop
+                     class="hover-action text-xs tracking-widest uppercase text-brand-accent font-normal whitespace-nowrap">
+                    Mám zájem →
+                  </a>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Parking – mobilní karty -->
+      <div class="md:hidden space-y-2">
+        <template x-for="(p, idx) in parking" :key="p.id">
+          <div class="border border-gray-200 p-4 flex items-center justify-between gap-3 row-in"
+               :style="`animation-delay:${idx * 25}ms`">
+            <div>
+              <div class="font-medium text-brand-dark text-sm">Stání <span x-text="p.id"></span></div>
+              <div class="text-xs text-brand-light mt-0.5">Venkovní · V nitrobloku domu</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-medium text-brand-dark text-sm" x-text="fmt(p.price)"></div>
+              <a :href="'/kontakt/?stani=' + p.id"
+                 class="text-xs text-brand-accent tracking-wide">Mám zájem →</a>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="mt-4 text-xs text-brand-light italic text-right">
+        * Ceny jsou informativní a uvedeny včetně DPH.
+      </div>
+    </div>
+
+
+    <!-- ══ SKLEPNÍ PROSTORY ═══════════════════════ -->
+    <div x-show="activeSection === 'storage'" x-transition:enter="panel-enter">
+
+      <div class="mb-7">
+        <span class="text-brand-accent text-xs font-bold tracking-widest uppercase">Příslušenství</span>
+        <h2 class="text-2xl font-bold text-brand-dark mt-1 mb-1">Sklepní prostory</h2>
+        <p class="text-brand-light text-sm">Uzamykatelné kóje · cena 20 000 Kč/m²</p>
+      </div>
+
+      <!-- Storage – desktop tabulka -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th class="th">Označení</th>
+              <th class="th td-right">Plocha</th>
+              <th class="th td-right">Cena</th>
+              <th class="th"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(s, idx) in storage" :key="s.id">
+              <tr class="price-row row-in"
+                  :class="s.status === 'available' ? 'clickable' : 'reserved-row'"
+                  :style="`animation-delay:${idx * 25}ms`"
+                  @click="s.status === 'available' && goContactStorage(s)">
+                <td class="td font-bold">Sklep <span x-text="s.id"></span></td>
+                <td class="td td-right text-brand-light">1,80 m²</td>
+                <td class="td td-right font-medium" x-text="fmt(s.price)"></td>
+                <td class="td td-right">
+                  <template x-if="s.status === 'available'">
+                    <a :href="'/kontakt/?sklep=' + s.id" @click.stop
+                       class="hover-action text-xs tracking-widest uppercase text-brand-accent font-normal whitespace-nowrap">
+                      Mám zájem →
+                    </a>
+                  </template>
+                  <template x-if="s.status === 'reserved'">
+                    <span class="text-xs tracking-widest uppercase text-brand-light whitespace-nowrap"
+                          style="border:1px solid rgba(103,121,89,.28); padding:3px 8px;">
+                      Rezervováno
+                    </span>
+                  </template>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Storage – mobilní karty -->
+      <div class="md:hidden space-y-2">
+        <template x-for="(s, idx) in storage" :key="s.id">
+          <div class="border border-gray-200 p-4 flex items-center justify-between gap-3 row-in"
+               :class="s.status === 'reserved' ? 'opacity-50' : ''"
+               :style="`animation-delay:${idx * 25}ms`">
+            <div>
+              <div class="font-medium text-brand-dark text-sm">Sklep <span x-text="s.id"></span></div>
+              <div class="text-xs text-brand-light mt-0.5">1,80 m² · Uzamykatelná kóje</div>
+            </div>
+            <div class="text-right shrink-0">
+              <template x-if="s.status === 'reserved'">
+                <span class="text-xs tracking-widest uppercase text-brand-light whitespace-nowrap"
+                      style="border:1px solid rgba(103,121,89,.28); padding:3px 8px;">
+                  Rezervováno
+                </span>
+              </template>
+              <template x-if="s.status === 'available'">
+                <div>
+                  <div class="font-medium text-brand-dark text-sm" x-text="fmt(s.price)"></div>
+                  <a :href="'/kontakt/?sklep=' + s.id"
+                     class="text-xs text-brand-accent tracking-wide">Mám zájem →</a>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-5 mt-4 text-xs text-brand-light">
+        <span class="flex items-center gap-2"><span class="legend-dot bg-emerald-500"></span>K dispozici</span>
+        <span class="flex items-center gap-2"><span class="legend-dot bg-amber-400"></span>Rezervováno</span>
+        <span class="ml-auto italic">* Ceny jsou informativní a uvedeny včetně DPH.</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     DISCLAIMER + CTA
+═══════════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════
+     CONTACT
+═══════════════════════════════════════════ -->
+<section class="py-20 bg-white" id="kontaktovat-maklere">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+
+      <!-- Broker info -->
+      <div data-aos="fade-right">
+        <span class="text-brand-accent text-sm font-semibold tracking-widest uppercase">Kontakt</span>
+        <h2 class="text-3xl font-bold text-brand-dark mt-2 mb-6">Váš makléř</h2>
+        <p class="text-brand-light mb-8 leading-relaxed">
+          Mám tuto nemovitost na starost a&nbsp;s&nbsp;radostí Vám jakkoliv pomůžu.
+          Neváhejte mě kontaktovat s&nbsp;jakýmikoliv dotazy.
+        </p>
+
+        <div class="flex items-center gap-5 mb-8">
+          <img src="assets/images/pavlina.jpeg"
+               alt="Kontakt makléře"
+               class="w-25 h-25 rounded-full object-cover object-top shadow-lg">
+          <div>
+            <div class="text-brand-dark font-bold text-lg">Pavlína Janoušová</div>
+            <div class="text-brand-light text-sm">Realitní makléřka</div>
+            <div class="flex gap-4 mt-3">
+              <a href="tel:+420777187811"
+                 class="flex items-center gap-2 text-brand-accent text-sm font-medium hover:text-brand-dark transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+                 +420 777 187 811
+              </a>
+              <a href="mailto:pavlina.janousova@qara.cz"
+                 class="flex items-center gap-2 text-brand-accent text-sm font-medium hover:text-brand-dark transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                 pavlina.janousova@qara.cz
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 border-t border-stone-100 pt-6 flex flex-wrap items-center gap-5">
+          <img src="assets/images/qara-logo.png" alt="Qara Reality & Finance" class="h-10 w-auto shrink-0">
+          <div class="text-sm text-brand-light space-y-1">
+            <div>Za sídlištěm 448, Dolní Břežany 252&nbsp;41</div>
+            <div>IČ: 69326886</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact form -->
+      <div data-aos="fade-left">
+        <form @submit.prevent="submitForm()" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-brand-light text-xs font-medium mb-1.5">Jméno</label>
+              <input type="text" x-model="form.name" placeholder="Vaše jméno"
+                     class="w-full bg-page-bg border border-gray-200 text-brand-dark placeholder-brand-light/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-accent transition-colors">
+            </div>
+            <div>
+              <label class="block text-brand-light text-xs font-medium mb-1.5">Telefon</label>
+              <input type="tel" x-model="form.phone" placeholder="+420"
+                     class="w-full bg-page-bg border border-gray-200 text-brand-dark placeholder-brand-light/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-accent transition-colors">
+            </div>
+          </div>
+          <div>
+            <label class="block text-brand-light text-xs font-medium mb-1.5">E-mail</label>
+            <input type="email" x-model="form.email" placeholder="vas@email.cz"
+                   class="w-full bg-page-bg border border-gray-200 text-brand-dark placeholder-brand-light/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-accent transition-colors">
+          </div>
+          <div>
+            <label class="block text-brand-light text-xs font-medium mb-1.5">Zpráva</label>
+            <textarea x-model="form.message" rows="3" placeholder="Váš dotaz nebo zájem o konkrétní byt…"
+                      class="w-full bg-page-bg border border-gray-200 text-brand-dark placeholder-brand-light/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-accent transition-colors resize-none">
+            </textarea>
+          </div>
+          <button type="submit"
+                  class="w-full bg-brand-accent text-white font-semibold py-3.5 rounded-xl hover:bg-brand-gold transition-colors text-sm">
+            Odeslat zprávu
+          </button>
+          <p class="text-brand-light/50 text-xs text-center">
+            Zasláním formuláře souhlasíte se zpracováním osobních údajů.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer class="bg-white border-t border-brand-dark/8">
+
+  <!-- Bottom bar -->
+  <div class="border-t border-brand-dark/6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span class="text-brand-light/40 text-xs">© 2025 Bydlení pod javory · Javorový dvůr, Velvary</span>
+      <div class="flex items-center gap-5 text-brand-light/40 text-xs">
+        <a href="/ke-stazeni/" class="hover:text-brand-dark transition-colors">Ke stažení</a>
+        <span class="hidden sm:block w-px h-3 bg-brand-dark/10"></span>
+        <a href="https://zoosh.cz" target="_blank" rel="noopener"
+           class="zoosh-credit flex items-center gap-1.5">
+          <span class="zoosh-text text-xs">Tvorba webu</span>
+          <img src="https://zoosh.fra1.digitaloceanspaces.com/images/logo/blue_Z.svg"
+               alt="Zoosh Solutions" class="zoosh-logo h-3.5 w-auto opacity-50">
+          <span class="zoosh-text font-medium tracking-wide text-xs">Zoosh Solutions</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     AOS + ALPINE DATA
+═══════════════════════════════════════════ -->
+<script src="assets/js/aos.min.js"></script>
+<script>
+  AOS.init({
+    duration: 700,
+    easing: 'ease-out-cubic',
+    once: false,
+    mirror: true,
+    offset: 80,
+  });
+
+  function cenikApp() {
+    return {
+      mobileMenu: false,
+      activeSection: 'byty',
+      activeFloor: 'all',
+      onlyAvailable: false,
+
+      apartments: [
+        { id: '1',  floor: '1NP',      type: '1+kk', area_floor: '28,61', area_usable: '36,89', balcony: 'Galerie 8,28 m²', price: null,    status: 'reserved'  },
+        { id: '2',  floor: '1NP',      type: '1+kk', area_floor: '34,35', area_usable: '42,94', balcony: 'Galerie 8,59 m²', price: null,    status: 'reserved'  },
+        { id: '3',  floor: '1NP',      type: '2+kk', area_floor: '52,33', area_usable: '62,23', balcony: 'Galerie 9,90 m²', price: 5232528, status: 'available' },
+        { id: '4',  floor: '1NP',      type: '1+kk', area_floor: '37,74', area_usable: '44,36', balcony: 'Galerie 6,62 m²', price: 3965430, status: 'available' },
+        { id: '5',  floor: '1NP',      type: '1+kk', area_floor: '48,05', area_usable: '48,05', balcony: '–',              price: 4641630, status: 'available' },
+        { id: '6',  floor: '2NP',      type: '2+kk', area_floor: '48,05', area_usable: '51,93', balcony: 'Balkón 3,88 m²', price: null,    status: 'reserved'  },
+        { id: '7',  floor: '2NP',      type: '2+kk', area_floor: '69,33', area_usable: '71,82', balcony: 'Balkón 2,49 m²', price: 6447026, status: 'available' },
+        { id: '8',  floor: '2NP',      type: '1+kk', area_floor: '42,82', area_usable: '42,82', balcony: '–',              price: 4136412, status: 'available' },
+        { id: '9',  floor: '2NP',      type: '2+kk', area_floor: '65,96', area_usable: '65,96', balcony: '–',              price: 6025446, status: 'available' },
+        { id: '10', floor: 'podkrovi', type: '2+kk', area_floor: '53,05', area_usable: '56,93', balcony: 'Balkón 3,88 m²', price: 5312034, status: 'available' },
+        { id: '11', floor: 'podkrovi', type: '3+kk', area_floor: '112,70',area_usable: '115,19',balcony: 'Balkón 2,49 m²', price: 9810665, status: 'available' },
+        { id: '12', floor: 'podkrovi', type: '2+kk', area_floor: '85,63', area_usable: '85,63', balcony: '–',              price: 7642478, status: 'available' },
+      ],
+
+      parking: Array.from({ length: 12 }, (_, i) => ({
+        id: `P${i + 1}`, price: 250000, status: 'available'
+      })),
+
+      storage: Array.from({ length: 12 }, (_, i) => ({
+        id: `S${i + 1}`, price: 36000,
+        status: i < 10 ? 'available' : 'reserved'
+      })),
+
+      get filteredApts() {
+        return this.apartments.filter(a => {
+          if (this.activeFloor !== 'all' && a.floor !== this.activeFloor) return false;
+          if (this.onlyAvailable && a.status !== 'available') return false;
+          return true;
+        });
+      },
+
+      setSection(section) { this.activeSection = section; },
+      setFloor(floor) { this.activeFloor = floor; },
+
+      fmt(n) {
+        return new Intl.NumberFormat('cs-CZ').format(n) + ' Kč';
+      },
+
+      floorLabel(id) {
+        return { '1NP': '1. NP', '2NP': '2. NP', 'podkrovi': 'Podkroví' }[id] || id;
+      },
+
+      goContact(apt) {
+        window.location.href = '/kontakt/?byt=' + apt.id;
+      },
+      goContactParking(p) {
+        window.location.href = '/kontakt/?stani=' + p.id;
+      },
+      goContactStorage(s) {
+        window.location.href = '/kontakt/?sklep=' + s.id;
+      },
+
+      selectedApartment: null,
+      form: { name: '', phone: '', email: '', message: '' },
+
+      submitForm() {
+        alert('Děkujeme! Váš dotaz byl odeslán. Ozveme se co nejdříve.');
+        this.form = { name: '', phone: '', email: '', message: '' };
+      },
+
+      openApartment(apt) {
+        this.selectedApartment = apt;
+        document.body.style.overflow = 'hidden';
+      },
+
+      closeModal() {
+        this.selectedApartment = null;
+        document.body.style.overflow = '';
+      },
+
+      floorPlanSrc(id) {
+        const n = parseInt(id);
+        if (n === 9) return 'assets/images/byty/Byt_09 copy.jpg';
+        return 'assets/images/byty/Byt_' + String(n).padStart(2, '0') + '.jpg';
+      },
+    };
+  }
+</script>
+
+<!-- ═══════════════════════════════════════════
+     APARTMENT DETAIL MODAL
+═══════════════════════════════════════════ -->
+<div x-show="selectedApartment"
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+     @click.self="closeModal()" @keydown.escape.window="closeModal()">
+
+  <div x-show="selectedApartment"
+       x-transition:enter="transition ease-out duration-300"
+       x-transition:enter-start="opacity-0 translate-y-8 sm:scale-95"
+       x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+       x-transition:leave="transition ease-in duration-200"
+       x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+       x-transition:leave-end="opacity-0 translate-y-8 sm:scale-95"
+       class="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-4xl shadow-2xl overflow-hidden">
+
+    <template x-if="selectedApartment">
+      <div class="flex flex-col sm:flex-row sm:items-stretch">
+
+        <!-- LEFT: floor plan image -->
+        <div class="sm:w-[70%] shrink-0 relative h-64 sm:h-auto sm:min-h-[360px] overflow-hidden">
+          <img :src="floorPlanSrc(selectedApartment.id)"
+               :alt="'Půdorys bytu ' + selectedApartment.id"
+               class="absolute inset-0 w-full h-full object-cover object-center">
+        </div>
+
+        <!-- RIGHT: info -->
+        <div class="sm:w-[30%] flex flex-col border-l border-gray-100 overflow-y-auto">
+
+          <!-- Header -->
+          <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-1.5 h-8 rounded-full"
+                   :class="{
+                     'bg-emerald-500': selectedApartment.status === 'available',
+                     'bg-amber-400':   selectedApartment.status === 'reserved',
+                     'bg-red-400':     selectedApartment.status === 'sold'
+                   }"></div>
+              <div>
+                <div class="text-[10px] font-semibold text-brand-light uppercase tracking-widest"
+                     x-text="floorLabel(selectedApartment.floor)"></div>
+                <h3 class="text-lg font-bold text-brand-dark leading-tight">
+                  Byt č.&nbsp;<span x-text="selectedApartment.id"></span>
+                </h3>
+              </div>
+            </div>
+            <button @click="closeModal()"
+                    class="text-brand-light hover:text-brand-dark transition-colors p-1.5 rounded-full hover:bg-gray-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Body -->
+          <div class="px-5 py-4 flex-1 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-stone-50 rounded-xl p-3">
+                <div class="text-[10px] text-brand-light font-medium mb-0.5">Dispozice</div>
+                <div class="text-xl font-bold text-brand-dark" x-text="selectedApartment.type"></div>
+              </div>
+              <div class="bg-stone-50 rounded-xl p-3">
+                <div class="text-[10px] text-brand-light font-medium mb-0.5">Užitná plocha</div>
+                <div class="text-xl font-bold text-brand-dark">
+                  <span x-text="selectedApartment.area_usable"></span>&nbsp;m²
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-stone-50 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] text-brand-light font-medium mb-0.5">Cena vč. DPH</div>
+                <div class="text-xl font-bold text-brand-dark">
+                  <template x-if="selectedApartment.price">
+                    <span x-text="fmt(selectedApartment.price)"></span>
+                  </template>
+                  <template x-if="!selectedApartment.price">
+                    <span class="text-brand-light text-sm font-medium">Na dotaz</span>
+                  </template>
+                </div>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0"
+                    :class="{
+                      'text-emerald-700 bg-emerald-50 border border-emerald-200': selectedApartment.status === 'available',
+                      'text-amber-600 bg-amber-50 border border-amber-200':       selectedApartment.status === 'reserved',
+                      'text-red-600 bg-red-50 border border-red-200':             selectedApartment.status === 'sold'
+                    }"
+                    x-text="selectedApartment.status === 'available' ? 'K dispozici' : selectedApartment.status === 'reserved' ? 'Rezervováno' : 'Prodáno'">
+              </span>
+            </div>
+
+            <template x-if="selectedApartment.balcony && selectedApartment.balcony !== '–'">
+              <div class="bg-stone-50 rounded-xl p-3">
+                <div class="text-[10px] text-brand-light font-medium mb-0.5">Venkovní prostor</div>
+                <div class="text-sm font-semibold text-brand-dark" x-text="selectedApartment.balcony"></div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Footer -->
+          <div class="px-5 pb-5 flex flex-col gap-2">
+            <template x-if="selectedApartment.status === 'available'">
+              <a :href="'/kontakt/?byt=' + selectedApartment.id"
+                 class="w-full bg-brand-accent text-white text-sm font-semibold py-2.5 rounded-full text-center hover:bg-[#556647] transition-colors">
+                Mám zájem
+              </a>
+            </template>
+            <button @click="closeModal()"
+                    class="w-full border border-brand-light/40 text-brand-light text-sm font-medium py-2.5 rounded-full text-center hover:bg-brand-dark hover:text-white hover:border-brand-dark transition-colors">
+              Zavřít
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </template>
+  </div>
+</div>
+
+</body>
+</html>
